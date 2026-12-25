@@ -52,15 +52,6 @@ EVALUATE
         "Avg Daily Steps", [Avg Daily Steps]
     )
 
-### Average Sleep Hours
-DEFINE
-    MEASURE 'FactFitnessActivity'[Avg Sleep Hours] = AVERAGE(FactFitnessActivity[Sleep Hours])
-
-EVALUATE
-    SUMMARIZECOLUMNS(
-        "Avg Sleep Hours", [Avg Sleep Hours]
-    )
-
 ### Calories Per 1000 Steps
 DEFINE
     /// Descriptive ratio of aggregate recorded calories to aggregate steps.
@@ -69,15 +60,6 @@ DEFINE
 EVALUATE
     SUMMARIZECOLUMNS(
         "Calories per 1000 Steps", [Calories per 1000 Steps]
-    )
-
-### Median Steps
-DEFINE
-    MEASURE 'FactFitnessActivity'[Median Steps] = MEDIAN(FactFitnessActivity[Steps])
-
-EVALUATE
-    SUMMARIZECOLUMNS(
-        "Median Steps", [Median Steps]
     )
 
 ## Advanced DAX Calculations
@@ -101,3 +83,17 @@ EVALUATE
         "Step SD", [Step SD]
     )
 
+### Correlation Coefficient
+DEFINE
+    /// Pearson correlation; returns blank on zero variance or no single row/column metric.
+    MEASURE 'FactFitnessActivity'[Correlation Coefficient] = VAR a=SELECTEDVALUE(CorrelationRow[Metric])
+VAR b=SELECTEDVALUE(CorrelationColumn[Metric])
+VAR t=SELECTCOLUMNS(FactFitnessActivity,"X",SWITCH(a,"Steps",FactFitnessActivity[Steps],"Calories",FactFitnessActivity[Calories Burned],"Heart rate",FactFitnessActivity[Avg Heart Rate],"Sleep",FactFitnessActivity[Sleep Hours]),"Y",SWITCH(b,"Steps",FactFitnessActivity[Steps],"Calories",FactFitnessActivity[Calories Burned],"Heart rate",FactFitnessActivity[Avg Heart Rate],"Sleep",FactFitnessActivity[Sleep Hours]))
+VAR mx=AVERAGEX(t,[X])
+VAR my=AVERAGEX(t,[Y])
+RETURN IF(NOT ISBLANK(a)&&NOT ISBLANK(b),DIVIDE(SUMX(t,([X]-mx)*([Y]-my)),SQRT(SUMX(t,([X]-mx)^2)*SUMX(t,([Y]-my)^2))))
+
+EVALUATE
+    SUMMARIZECOLUMNS(
+        "Correlation Coefficient", [Correlation Coefficient]
+    )
